@@ -1,8 +1,11 @@
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 from typing import Optional, Dict, Any
+import utils
+import utils.ner_utils
 
 router = APIRouter(prefix="/api/ner", tags=["ner"])
+
 
 # Request models
 class NERRequest(BaseModel):
@@ -11,6 +14,7 @@ class NERRequest(BaseModel):
     entities: Optional[Dict[str, Any]] = None
     metadata: Optional[Dict[str, Any]] = None
 
+
 class NERResponse(BaseModel):
     """NER响应数据模型"""
     method: str
@@ -18,11 +22,9 @@ class NERResponse(BaseModel):
     entities: Dict[str, Any]
     processing_time: float
 
+
 @router.post("/", response_model=NERResponse)
-async def extract_entities(
-    request: NERRequest,
-    method: str = "dl"
-):
+async def extract_entities(request: NERRequest, method: str = "dl"):
     """
     命名实体识别接口
     
@@ -35,30 +37,31 @@ async def extract_entities(
     """
     # 验证method参数
     if method not in ["dl", "llm"]:
-        raise HTTPException(
-            status_code=400,
-            detail="method参数必须是 'dl' 或 'llm'"
-        )
-    
+        raise HTTPException(status_code=400, detail="method参数必须是 'dl' 或 'llm'")
+
     # TODO: 实现实际的NER逻辑
     # 目前返回模拟数据
     if method == "dl":
         # 深度学习模型处理
         # TODO: 实现深度学习模型的NER逻辑
-        # utils.ner_utils.dl_ner(request.text)
+        # 不要直接在这个文件实现，在 utils.ner_utils 中实现。
+        # See: ./utils/ner_utils.py
+        
+        utils.ner_utils.dl_ner(request.text)
         processing_time = 0.15
     else:
         # LLM模型处理
         # TODO: 实现LLM模型的NER逻辑
-        # utils.ner_utils.llm_ner(request.text)
+        # 不要直接在这个文件实现，在 utils.ner_utils 中实现。
+        # See: ./utils/ner_utils.py
+        utils.ner_utils.llm_ner(request.text)
         processing_time = 2.5
-    
-    return NERResponse(
-        method=method,
-        text=request.text,
-        entities=request.entities or {},
-        processing_time=processing_time
-    )
+
+    return NERResponse(method=method,
+                       text=request.text,
+                       entities=request.entities or {},
+                       processing_time=processing_time)
+
 
 @router.get("/methods")
 async def get_available_methods():
