@@ -61,6 +61,9 @@ cloud-ner-service/
 
 ## 文件说明
 
+**NER 相关功能应该主要在 `utils/ner_utils.py` 中实现**！！！不要再 `routes/ner.py` 中实现。这个文件应该主要负责请求处理，
+而不是核心的NER模型实现。
+
 ### 根目录文件
 
 | 文件/目录 | 作用说明 |
