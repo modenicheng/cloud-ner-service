@@ -1,6 +1,5 @@
 """
-NER工具类
-提供深度学习(DL)和大型语言模型(LLM)两种命名实体识别方法的实现
+基于深度学习(DL)的命名实体识别模块
 """
 
 from typing import Dict, Any, List, Tuple
@@ -58,6 +57,7 @@ def _get_dl_model():
     if _tokenizer is None or _model is None:
         _tokenizer, _model, _label_map = load_dl_model()
     return _tokenizer, _model, _label_map
+
 
 def dl_ner(text: str) -> Dict[str, Any]:
     """
@@ -231,58 +231,20 @@ def _format_entities(entities: List[Dict]) -> Dict[str, Any]:
     
     return result
 
-def llm_ner(text: str) -> Dict[str, Any]:
-    """
-    基于大型语言模型的命名实体识别
-    
-    Args:
-        text: 待识别的文本
-        
-    Returns:
-        识别出的实体字典，格式示例:
-        {
-            "persons": ["张三", "李四"],
-            "locations": ["北京", "上海"],
-            "organizations": ["公司A", "公司B"],
-            "other_entities": [...]
-        }
-    """
-    # TODO: 实现LLM NER逻辑
-    # 1. 调用LLM API或本地模型
-    # 2. 构造合适的prompt
-    # 3. 解析LLM响应
-    # 4. 格式化返回结果
-    
-    # 临时返回空结果
-    return {
-        "persons": [],
-        "locations": [],
-        "organizations": [],
-        "other_entities": []
-    }
-
 if __name__ == "__main__":
     """方便调试的入口点"""
-    
+
     # 测试文本
-    test_text = "北京理工大学（Beijing Institute of Technology，简称北理工）是一所位于北京市的著名公立大学，成立于1940年，是中国共产党创办的第一所理工科大学。\t北京理工大学的前身是1940年在延安成立的自然科学院，1946年更名为晋察冀边区工业专门学校，经过多次更名和发展，最终于1988年更名为北京理工大学。学校在新中国成立以来，历经多次重点建设，成为国家“211工程”和“985工程”重点支持的高校之一，并入选“双一流”建设高校A类。"
-    
-    print("测试NER工具类...")
+    test_text = "张三在北京的ABC公司工作，他经常去上海出差。"
+
+    print("测试DL NER模块...")
     print(f"测试文本: {test_text}")
     print()
-    
+
     # 测试DL NER
-    print("1. 测试深度学习NER:")
-    dl_result = dl_ner(test_text)
-    print(f"   结果: {dl_result}")
+    print("测试DL NER:")
+    result = dl_ner(test_text)
+    print(f"   结果: {result}")
     print()
-    
-    # 测试LLM NER
-    print("2. 测试LLM NER:")
-    llm_result = llm_ner(test_text)
-    print(f"   结果: {llm_result}")
-    print()
-    
-    print()
-    
+
     print("测试完成!")
