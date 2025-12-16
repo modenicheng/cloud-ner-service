@@ -86,20 +86,26 @@ def main():
     主函数，启动服务
     """
     global app
-    # 获取配置
-    config = get_config()
-    
-    # 启动服务
-    print(f"🌐 启动服务在 {config.server.host}:{config.server.port}")
-    print(f"📚 API文档: http://{config.server.host}:{config.server.port}/docs")
-    
-    uvicorn.run(
-        app,
-        host=config.server.host,
-        port=config.server.port,
-        log_level=config.log_level.lower(),
-        reload=config.debug,
-    )
+    try:
+        # 获取配置
+        config = get_config()
+
+        # 启动服务
+        print(f"🌐 启动服务在 {config.server.host}:{config.server.port}")
+        print(f"📚 API文档: http://{config.server.host}:{config.server.port}/docs")
+
+        uvicorn.run(
+            app,
+            host=config.server.host,
+            port=config.server.port,
+            log_level=config.log_level.lower(),
+            reload=config.debug,
+        )
+    except Exception as e:
+        print(f"❌ 启动服务时发生错误: {e}")
+        import traceback
+        traceback.print_exc()
+        raise
 
 # 导出app实例供uvicorn使用
 app = create_app()

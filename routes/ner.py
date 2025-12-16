@@ -1,3 +1,4 @@
+import time
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 from typing import Optional, Dict, Any
@@ -38,34 +39,30 @@ async def extract_entities(request: NERRequest, method: str = "dl"):
     if method not in ["dl", "llm", "diffusion"]:
         raise HTTPException(status_code=400, detail="method参数必须是 'dl', 'llm' 或 'diffusion'")
 
-    # TODO: 实现实际的NER逻辑
-    # 目前返回模拟数据
+    # 实现实际的NER逻辑和时间测量
+    entities = {}
     if method == "dl":
         # 深度学习模型处理
-        # TODO: 实现深度学习模型的NER逻辑
-        # 不要直接在这个文件实现，在 utils.dl_ner 中实现。
-        # See: ./utils/dl_ner.py
-
-        dl_ner(request.text)
-        processing_time = 0.15
+        start_time = time.time()
+        entities = dl_ner(request.text)
+        end_time = time.time()
+        processing_time = end_time - start_time
     elif method == "llm":
         # LLM模型处理
-        # TODO: 实现LLM模型的NER逻辑
-        # 不要直接在这个文件实现，在 utils.llm_ner 中实现。
-        # See: ./utils/llm_ner.py
-        llm_ner(request.text)
-        processing_time = 2.5
+        start_time = time.time()
+        entities = await llm_ner(request.text)
+        end_time = time.time()
+        processing_time = end_time - start_time
     else:
         # 扩散模型处理
-        # TODO: 实现扩散模型的NER逻辑
-        # 不要直接在这个文件实现，在 utils.diffusion_ner 中实现。
-        # See: ./utils/diffusion_ner.py
-        diffusion_ner(request.text)
-        processing_time = 1.2
+        start_time = time.time()
+        entities = diffusion_ner(request.text)
+        end_time = time.time()
+        processing_time = end_time - start_time
 
     return NERResponse(method=method,
                        text=request.text,
-                       entities=request.entities or {},
+                       entities=entities,
                        processing_time=processing_time)
 
 
