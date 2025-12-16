@@ -56,7 +56,9 @@ cloud-ner-service/
 │  └─ner.py
 ├─utils/
 │  ├─__init__.py
-│  └─ner_utils.py
+│  ├─dl_ner.py
+│  ├─llm_ner.py
+│  └─diffusion_ner.py
 ```
 
 ## 文件说明
@@ -104,12 +106,14 @@ API路由模块，组织FastAPI的路由端点。
 工具函数模块，包含核心的业务逻辑实现。
 
 - **`__init__.py`**：工具模块的初始化文件，使`utils`成为一个可导入的Python包。
-- **`ner_utils.py`**：NER核心工具类，提供深度学习（DL）和大型语言模型（LLM）两种命名实体识别方法的实现框架（当前为待实现状态），并包含本地测试入口点。
+- **`dl_ner.py`**：基于深度学习的命名实体识别模块，提供DL方法实现（当前为待实现状态）。
+- **`llm_ner.py`**：基于大型语言模型的命名实体识别模块，提供LLM方法实现（当前为待实现状态）。
+- **`diffusion_ner.py`**：基于扩散模型的命名实体识别模块，提供Diffusion方法实现（当前为待实现状态）。
 
 ### 功能模块关系
 
 1. **启动流程**：`main.py` → 调用`config.get_config()`加载配置 → 注册`routes.ner.router` → 启动Uvicorn服务器。
-2. **API请求流程**：客户端请求 → `routes/ner.py`中的端点处理 → 调用`utils/ner_utils.py`中的相应函数（DL或LLM） → 返回识别结果。
+2. **API请求流程**：客户端请求 → `routes/ner.py`中的端点处理 → 调用相应模块函数（`utils/dl_ner.py`、`utils/llm_ner.py`或`utils/diffusion_ner.py`） → 返回识别结果。
 3. **配置管理**：`config.yaml` → `config/__init__.py`中的`ConfigManager`解析 → 全局配置对象供整个应用使用。
 
 ### 技术栈摘要
