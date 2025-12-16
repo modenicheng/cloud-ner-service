@@ -2,9 +2,10 @@
 基于深度学习(DL)的命名实体识别模块
 """
 
-from typing import Dict, Any, List, Tuple
+from typing import Dict, Any, List, Tuple, Optional
 import time
 import logging
+from fastapi import HTTPException
 import numpy as np
 
 # 配置日志
@@ -17,39 +18,65 @@ try:
     DL_AVAILABLE = True
 except ImportError:
     DL_AVAILABLE = False
+    torch = None
+    AutoTokenizer = None
+    AutoModelForTokenClassification = None
     logger.warning("深度学习库未安装，dl_ner将无法使用")
 
-def load_dl_model():
+
+def load_dl_model(
+) -> Tuple[Optional[Any], Optional[Any], Optional[Dict[int, str]]]:
     """
     加载预训练的深度学习NER模型
     """
     if not DL_AVAILABLE:
         return None, None, None
-    
+
     try:
         # 使用轻量级的中文NER模型
         model_name = "uer/roberta-base-finetuned-cluener2020-chinese"
-        tokenizer = AutoTokenizer.from_pretrained(model_name)
-        model = AutoModelForTokenClassification.from_pretrained(model_name)
-        
+        tokenizer = AutoTokenizer.from_pretrained(
+            model_name) if AutoTokenizer else None
+        model = AutoModelForTokenClassification.from_pretrained(
+            model_name) if AutoModelForTokenClassification else None
+
         # 实体标签映射（基于CLUENER2020数据集）
         label_map = {
-            0: "O", 1: "B-address", 2: "I-address", 3: "B-book", 4: "I-book",
-            5: "B-company", 6: "I-company", 7: "B-game", 8: "I-game",
-            9: "B-government", 10: "I-government", 11: "B-movie", 12: "I-movie",
-            13: "B-name", 14: "I-name", 15: "B-organization", 16: "I-organization",
-            17: "B-position", 18: "I-position", 19: "B-scene", 20: "I-scene"
+            0: "O",
+            1: "B-address",
+            2: "I-address",
+            3: "B-book",
+            4: "I-book",
+            5: "B-company",
+            6: "I-company",
+            7: "B-game",
+            8: "I-game",
+            9: "B-government",
+            10: "I-government",
+            11: "B-movie",
+            12: "I-movie",
+            13: "B-name",
+            14: "I-name",
+            15: "B-organization",
+            16: "I-organization",
+            17: "B-position",
+            18: "I-position",
+            19: "B-scene",
+            20: "I-scene"
         }
-        
+
         return tokenizer, model, label_map
     except Exception as e:
         logger.error(f"加载深度学习模型失败: {e}")
         return None, None, None
 
+
 # 全局模型变量（延迟加载）
 _tokenizer, _model, _label_map = None, None, None
 
-def _get_dl_model():
+
+def _get_dl_model(
+) -> Tuple[Optional[Any], Optional[Any], Optional[Dict[int, str]]]:
     """
     获取或初始化深度学习模型（延迟加载）
     """
@@ -62,110 +89,89 @@ def _get_dl_model():
 def dl_ner(text: str) -> Dict[str, Any]:
     """
     基于深度学习的命名实体识别
-    
+
     Args:
         text: 待识别的文本
-    
+
     Returns:
         识别出的实体字典，格式示例:
         {
-            "persons": ["张三", "李四"],
-            "locations": ["北京", "上海"],
-            "organizations": ["公司A", "公司B"],
-            "other_entities": [...]
+            "person": ["张三", "李四"],
+            "location": ["北京", "上海"],
+            "organization": ["公司A", "公司B"],
+            "other_entitie": [...]
         }
     """
     start_time = time.time()
-    
+
     # 1. 检查文本有效性
     if not text or len(text.strip()) == 0:
         logger.warning("输入文本为空")
-        return {
-            "persons": [],
-            "locations": [],
-            "organizations": [],
-            "other_entities": []
-        }
-    
+        raise HTTPException(status_code=400, detail="请输入文本")
+
     # 2. 检查深度学习模型是否可用
     if not DL_AVAILABLE:
         logger.error("深度学习库未安装，无法使用dl_ner功能")
-        return {
-            "persons": [],
-            "locations": [],
-            "organizations": [],
-            "other_entities": [],
-            "error": "深度学习库未安装",
-            "method": "unavailable"
-        }
-    
+        raise HTTPException(status_code=500, detail="深度学习库未安装")
+
     # 3. 尝试使用深度学习模型
     tokenizer, model, label_map = _get_dl_model()
-    
-    if tokenizer is None or model is None:
+
+    if tokenizer is None or model is None or label_map is None:
         logger.error("深度学习模型加载失败")
-        return {
-            "persons": [],
-            "locations": [],
-            "organizations": [],
-            "other_entities": [],
-            "error": "模型加载失败",
-            "method": "failed"
-        }
-    
+        raise HTTPException(status_code=500, detail="深度学习模型加载失败")
+
     try:
         # 4. 文本预处理和分词
-        inputs = tokenizer(text, return_tensors="pt", truncation=True, max_length=512)
-        
+        inputs = tokenizer(text,
+                           return_tensors="pt",
+                           truncation=True,
+                           max_length=512)
+
         # 5. 模型推理
-        with torch.no_grad():
+        with torch.no_grad():  # type: ignore
             outputs = model(**inputs)
-            predictions = torch.argmax(outputs.logits, dim=2)
-        
+            predictions = torch.argmax(outputs.logits, dim=2)  # type: ignore
+
         # 6. 后处理：提取实体
         tokens = tokenizer.convert_ids_to_tokens(inputs["input_ids"][0])
         labels = predictions[0].numpy()
-        
-        entities = _extract_entities_from_labels(tokens, labels, label_map, text)
-        
+
+        entities = _extract_entities_from_labels(tokens, labels, label_map,
+                                                 text)
+
         # 7. 格式化结果
         result = _format_entities(entities)
         result["method"] = "deep_learning"
         result["processing_time"] = time.time() - start_time
-        
+
         logger.info(f"DL NER处理完成，耗时: {result['processing_time']:.3f}s")
         return result
-        
+
     except Exception as e:
         logger.error(f"深度学习NER处理失败: {e}")
-        return {
-            "persons": [],
-            "locations": [],
-            "organizations": [],
-            "other_entities": [],
-            "error": str(e),
-            "method": "error",
-            "processing_time": time.time() - start_time
-        }
+        raise HTTPException(status_code=500, detail="深度学习NER处理失败")
 
-def _extract_entities_from_labels(tokens: List[str], labels: np.ndarray, 
-                                 label_map: Dict[int, str], original_text: str) -> List[Dict]:
+
+def _extract_entities_from_labels(tokens: List[str], labels: np.ndarray,
+                                  label_map: Dict[int, str],
+                                  original_text: str) -> List[Dict]:
     """
     从模型预测的标签中提取实体
     """
     entities = []
     current_entity = None
-    
+
     for i, (token, label_idx) in enumerate(zip(tokens, labels)):
         if label_idx >= len(label_map):
             continue
-            
+
         label = label_map[label_idx]
-        
+
         # 跳过特殊token
         if token in ["[CLS]", "[SEP]", "[PAD]"]:
             continue
-            
+
         # 处理实体标签
         if label.startswith("B-"):
             # 开始新实体
@@ -186,50 +192,52 @@ def _extract_entities_from_labels(tokens: List[str], labels: np.ndarray,
             # 实体结束
             entities.append(current_entity)
             current_entity = None
-    
+
     # 添加最后一个实体
     if current_entity:
         entities.append(current_entity)
-    
+
     return entities
+
 
 def _format_entities(entities: List[Dict]) -> Dict[str, Any]:
     """
     格式化实体结果为标准格式
     """
     result = {
-        "persons": [],
-        "locations": [],
-        "organizations": [],
-        "other_entities": []
+        "person": [],
+        "location": [],
+        "organization": [],
+        "other_entity": []
     }
-    
+
     # 实体类型映射
     type_mapping = {
-        "name": "persons",
-        "address": "locations",
-        "company": "organizations",
-        "organization": "organizations",
-        "government": "organizations",
-        "position": "other_entities",
-        "scene": "other_entities",
-        "movie": "other_entities",
-        "book": "other_entities",
-        "game": "other_entities"
+        "name": "person",
+        "address": "location",
+        "company": "organization",
+        "organization": "organization",
+        "government": "organization",
+        "position": "other_entity",
+        "scene": "other_entity",
+        "movie": "other_entity",
+        "book": "other_entity",
+        "game": "other_entity"
     }
-    
+
     for entity in entities:
         entity_type = entity["type"]
         entity_text = entity["text"]
-        
+
         # 映射到标准类别
-        category = type_mapping.get(entity_type, "other_entities")
-        
+        category = type_mapping.get(entity_type, "other_entity")
+
         # 去重并添加
         if entity_text not in result[category]:
             result[category].append(entity_text)
-    
+
     return result
+
 
 if __name__ == "__main__":
     """方便调试的入口点"""
