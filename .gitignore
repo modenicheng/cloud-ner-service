@@ -13,3 +13,5 @@ wheels/
 config.yaml
 
 .claude
+
+models

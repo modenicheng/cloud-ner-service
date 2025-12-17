@@ -14,4 +14,12 @@ dependencies = [
     "torch>=2.3.0",
     "numpy>=1.26.0",
     "hanlp>=2.1.3",
+    "gliner>=0.2.24",
+    "indic-nlp-library>=0.92",
+    "janome>=0.5.0",
+    "jieba>=0.42.1",
+    "jieba3>=1.0.2",
+    "langdetect>=1.0.9",
+    "python-mecab-ko",
+    "fast-langdetect>=1.0.0",
 ]
