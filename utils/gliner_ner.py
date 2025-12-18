@@ -83,9 +83,7 @@ def load_gliner_model(
 
     try:
         # 使用预训练的GLiNER模型
-        # "knowledgator/gliner-x-large-v0.5" 或 "knowledgator/gliner-base-v0.5"
-        # model_name = "urchade/gliner_medium-v2.1"
-        model_name = "models/checkpoint-13000"
+        model_name = "models/gliner_medium_zh_v2.1"
         if GLiNER is None:
             logger.error("GLiNER类未定义")
             raise HTTPException(status_code=500, detail="GLiNER类未定义")
@@ -330,7 +328,6 @@ def _format_entities(entities: List[Dict],
             try:
                 start = int(entity.get("start", 0) / 2)
                 end = int((entity.get("end", 0) + 1) / 2)
-                print(start, end)
                 entity_text = origin_text[start:end]
             except Exception as e:
                 raise HTTPException(status_code=500,

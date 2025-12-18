@@ -65,7 +65,7 @@ async def _handle_gliner(text: str, entities: Optional[Dict[str, Any]] = None) -
 NER_HANDLERS = {
     NERMethod.DL: _handle_dl,
     NERMethod.LLM: _handle_llm,
-    NERMethod.DIFFUSION: _handle_diffusion,
+    # NERMethod.DIFFUSION: _handle_diffusion,
     NERMethod.GLINER: _handle_gliner,
 }
 

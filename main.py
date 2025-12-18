@@ -4,8 +4,10 @@ FastAPI服务主入口
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import HTMLResponse
 import uvicorn
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from config import get_config
 from routes import ner
@@ -66,18 +68,29 @@ def create_app() -> FastAPI:
     app.include_router(ner.router)
     
     # 添加健康检查端点
-    @app.get("/")
-    async def root():
+    @app.get("/status")
+    async def status():
         return {
             "service": "Cloud NER Service",
             "version": "0.1.0",
             "status": "running",
             "docs": "/docs" if config.debug else "disabled in production"
         }
-    
+
     @app.get("/health")
     async def health_check():
         return {"status": "healthy"}
+
+    # 前端页面
+    @app.get("/", response_class=HTMLResponse)
+    async def root():
+        # 读取前端HTML文件
+        html_file = Path(__file__).parent / "frontend" / "index.html"
+        try:
+            html_content = html_file.read_text(encoding="utf-8")
+            return HTMLResponse(content=html_content, status_code=200)
+        except Exception as e:
+            return HTMLResponse(content=f"<h1>Error loading frontend</h1><p>{str(e)}</p>", status_code=500)
     
     return app
 

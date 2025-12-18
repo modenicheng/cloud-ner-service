@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cloud NER Service</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+      line-height: 1.6;
+      color: #333;
+      background-color: #f8f9fa;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      padding: 30px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 30px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid #eaeaea;
+    }
+
+    h1 {
+      color: #2c3e50;
+      font-size: 2.2rem;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      color: #7f8c8d;
+      font-size: 1rem;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 500;
+      color: #2c3e50;
+    }
+
+    textarea,
+    input,
+    select {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      font-size: 16px;
+      font-family: inherit;
+      transition: border-color 0.2s;
+    }
+
+    textarea:focus,
+    input:focus,
+    select:focus {
+      outline: none;
+      border-color: #3498db;
+      box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+    }
+
+    textarea {
+      min-height: 150px;
+      resize: vertical;
+    }
+
+    .method-group {
+      display: flex;
+      gap: 15px;
+      align-items: center;
+    }
+
+    .method-group select {
+      flex: 1;
+    }
+
+    .method-group .method-info {
+      color: #7f8c8d;
+      font-size: 0.9rem;
+    }
+
+    .optional {
+      color: #7f8c8d;
+      font-size: 0.9rem;
+      margin-left: 5px;
+    }
+
+    .btn {
+      background: #3498db;
+      color: white;
+      border: none;
+      padding: 14px 24px;
+      border-radius: 6px;
+      font-size: 16px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s;
+      width: 100%;
+      margin-top: 10px;
+    }
+
+    .btn:hover {
+      background: #2980b9;
+    }
+
+    .btn:disabled {
+      background: #bdc3c7;
+      cursor: not-allowed;
+    }
+
+    .result-container {
+      margin-top: 40px;
+      display: none;
+    }
+
+    .result-container.show {
+      display: block;
+    }
+
+    .result-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #eaeaea;
+    }
+
+    .result-title {
+      font-size: 1.3rem;
+      color: #2c3e50;
+    }
+
+    .processing-time {
+      color: #7f8c8d;
+      font-size: 0.9rem;
+    }
+
+    .result-content {
+      background: #f8f9fa;
+      border-radius: 6px;
+      padding: 20px;
+      overflow-x: auto;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 40px;
+      color: #7f8c8d;
+    }
+
+    .loading-spinner {
+      display: inline-block;
+      width: 30px;
+      height: 30px;
+      border: 3px solid #f3f3f3;
+      border-top: 3px solid #3498db;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin-bottom: 15px;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .error {
+      background: #ffeaea;
+      color: #c0392b;
+      padding: 15px;
+      border-radius: 6px;
+      margin-top: 20px;
+      display: none;
+    }
+
+    .error.show {
+      display: block;
+    }
+
+    .entities-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .entities-table th {
+      background: #ecf0f1;
+      padding: 12px;
+      text-align: left;
+      color: #2c3e50;
+      font-weight: 600;
+    }
+
+    .entities-table td {
+      padding: 12px;
+      border-bottom: 1px solid #eaeaea;
+    }
+
+    .entities-table tr:hover {
+      background: #f8f9fa;
+    }
+
+    .entity-type {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: white;
+    }
+
+    footer {
+      margin-top: 30px;
+      text-align: center;
+      color: #95a5a6;
+      font-size: 0.9rem;
+      padding-top: 20px;
+      border-top: 1px solid #eaeaea;
+    }
+
+    .api-endpoint {
+      font-family: 'FiraCode Nerd Font', monospace;
+      background: #ecf0f1;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.9rem;
+    }
+
+    pre {
+      font-family: 'FiraCode Nerd Font', monospace;
+      font-size: 0.9rem;
+      line-height: 1.4;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      background-color: #f8f9fa;
+      padding: 15px;
+      border-radius: 6px;
+      border: 1px solid #eaeaea;
+      overflow-x: auto;
+      margin: 0;
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        padding: 20px;
+      }
+
+      .method-group {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .method-group .method-info {
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <header>
+      <h1>Cloud NER Service</h1>
+      <p class="subtitle">命名实体识别服务 - 支持多种识别方法</p>
+    </header>
+
+    <main>
+      <form id="nerForm">
+        <div class="form-group">
+          <label for="text">输入文本 <span class="optional">(支持中文、英文等多种语言)</span></label>
+          <textarea id="text" placeholder="请输入要识别的文本...&#10;例如：&#10;Apple公司由史蒂夫·乔布斯、史蒂夫·沃兹尼亚克和罗纳德·韦恩于1976年4月1日创立。该公司总部位于美国加利福尼亚州库比蒂诺。"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="method">选择识别方法</label>
+          <div class="method-group">
+            <select id="method">
+              <option value="dl">深度学习 (RoBERTa) - 速度快，准确率高</option>
+              <option value="llm">大语言模型 (Deepseek) - 支持更复杂的实体类型</option>
+              <option value="gliner">GLiNER - 零样本识别，支持自定义实体类型</option>
+            </select>
+            <div class="method-info" id="methodDescription">
+              基于深度学习的命名实体识别，速度快，准确率高
+            </div>
+          </div>
+        </div>
+
+
+        <button type="submit" class="btn" id="submitBtn">识别实体</button>
+      </form>
+
+      <div class="loading" id="loading" style="display: none;">
+        <div class="loading-spinner"></div>
+        <p>正在处理中，请稍候...</p>
+      </div>
+
+      <div class="error" id="error"></div>
+
+      <div class="result-container" id="resultContainer">
+        <div class="result-header">
+          <h2 class="result-title">识别结果</h2>
+          <div class="processing-time">
+            处理时间: <span id="processingTime">0.00</span>秒
+          </div>
+        </div>
+        <div class="result-content">
+          <pre id="rawResult"></pre>
+          <div id="entitiesTableContainer"></div>
+        </div>
+      </div>
+    </main>
+
+    <footer>
+      <p>后端API端点: <span class="api-endpoint">POST /api/ner/</span></p>
+      <p>服务基于FastAPI构建，提供多种NER识别方法</p>
+    </footer>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const form = document.getElementById('nerForm');
+      const textInput = document.getElementById('text');
+      const methodSelect = document.getElementById('method');
+      const submitBtn = document.getElementById('submitBtn');
+      const loading = document.getElementById('loading');
+      const error = document.getElementById('error');
+      const resultContainer = document.getElementById('resultContainer');
+      const processingTime = document.getElementById('processingTime');
+      const rawResult = document.getElementById('rawResult');
+      const entitiesTableContainer = document.getElementById('entitiesTableContainer');
+      const methodDescription = document.getElementById('methodDescription');
+
+      // 方法描述映射
+      const methodDescriptions = {
+        'dl': '基于深度学习的命名实体识别，速度快，准确率高',
+        'llm': '基于大语言模型的命名实体识别，支持更复杂的实体类型',
+        'diffusion': '基于扩散模型的命名实体识别，具有更强的泛化能力',
+        'gliner': '基于GLiNER的零样本命名实体识别，支持自定义实体类型'
+      };
+
+      // 监听方法选择变化
+      methodSelect.addEventListener('change', function() {
+        const selectedMethod = methodSelect.value;
+        methodDescription.textContent = methodDescriptions[selectedMethod];
+
+      });
+
+      // 表单提交处理
+      form.addEventListener('submit', async function(e) {
+        e.preventDefault();
+
+        const text = textInput.value.trim();
+        if (!text) {
+          showError('请输入要识别的文本');
+          return;
+        }
+
+        const method = methodSelect.value;
+        const requestData = {
+          text: text,
+          entities: null
+        };
+
+
+        // 开始请求
+        setLoading(true);
+        hideError();
+        hideResult();
+
+        try {
+          const response = await fetch('/api/ner/?method=' + method, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(requestData)
+          });
+
+          if (!response.ok) {
+            const errorData = await response.json();
+            throw new Error(errorData.detail || `请求失败: ${response.status}`);
+          }
+
+          const data = await response.json();
+          displayResult(data);
+        } catch (err) {
+          showError(err.message || '发生未知错误');
+        } finally {
+          setLoading(false);
+        }
+      });
+
+      // 辅助函数
+      function setLoading(isLoading) {
+        if (isLoading) {
+          loading.style.display = 'block';
+          submitBtn.disabled = true;
+          submitBtn.textContent = '处理中...';
+        } else {
+          loading.style.display = 'none';
+          submitBtn.disabled = false;
+          submitBtn.textContent = '识别实体';
+        }
+      }
+
+      function showError(message) {
+        error.textContent = message;
+        error.classList.add('show');
+        hideResult();
+      }
+
+      function hideError() {
+        error.classList.remove('show');
+      }
+
+      function hideResult() {
+        resultContainer.classList.remove('show');
+      }
+
+      function displayResult(data) {
+        // 显示处理时间
+        processingTime.textContent = data.processing_time.toFixed(3);
+
+        // 显示原始JSON结果
+        rawResult.textContent = JSON.stringify(data, null, 2);
+
+        // 显示实体表格（如果有实体数据）
+        if (data.entities && Object.keys(data.entities).length > 0) {
+          displayEntitiesTable(data.entities);
+          entitiesTableContainer.style.display = 'block';
+        } else {
+          entitiesTableContainer.style.display = 'none';
+        }
+
+        // 显示结果容器
+        resultContainer.classList.add('show');
+      }
+
+      function displayEntitiesTable(entities) {
+        let html = '';
+
+        // 假设entities是一个包含实体信息的对象
+        // 根据不同NER方法的返回格式，可能需要调整显示逻辑
+        if (entities.entities && Array.isArray(entities.entities)) {
+          // 处理标准格式：{"entities": [{"text": "...", "type": "...", "start": ..., "end": ...}]}
+          html = '<table class="entities-table">';
+          html += '<thead><tr><th>实体文本</th><th>实体类型</th><th>位置</th></tr></thead>';
+          html += '<tbody>';
+
+          entities.entities.forEach(entity => {
+            const color = getColorForType(entity.type);
+            html += `<tr>
+              <td><strong>${escapeHtml(entity.text)}</strong></td>
+              <td><span class="entity-type" style="background: ${color}">${escapeHtml(entity.type || '未知')}</span></td>
+              <td>${entity.start} - ${entity.end}</td>
+            </tr>`;
+          });
+
+          html += '</tbody></table>';
+        } else if (Array.isArray(entities)) {
+          // 处理数组格式
+          html = '<table class="entities-table">';
+          html += '<thead><tr><th>实体文本</th><th>实体类型</th><th>置信度</th></tr></thead>';
+          html += '<tbody>';
+
+          entities.forEach(entity => {
+            const color = getColorForType(entity.type);
+            html += `<tr>
+              <td><strong>${escapeHtml(entity.text)}</strong></td>
+              <td><span class="entity-type" style="background: ${color}">${escapeHtml(entity.type || '未知')}</span></td>
+              <td>${entity.score ? (entity.score * 100).toFixed(1) + '%' : '-'}</td>
+            </tr>`;
+          });
+
+          html += '</tbody></table>';
+        }
+
+        entitiesTableContainer.innerHTML = html;
+      }
+
+      function getColorForType(type) {
+        // 根据实体类型返回不同的颜色
+        const colors = {
+          'PERSON': '#3498db',
+          'PER': '#3498db',
+          '人名': '#3498db',
+          'LOCATION': '#2ecc71',
+          'LOC': '#2ecc71',
+          '地名': '#2ecc71',
+          'ORGANIZATION': '#9b59b6',
+          'ORG': '#9b59b6',
+          '机构名': '#9b59b6',
+          'DATE': '#e74c3c',
+          '日期': '#e74c3c',
+          'TIME': '#e67e22',
+          '时间': '#e67e22',
+          'MISC': '#95a5a6',
+          '其他': '#95a5a6'
+        };
+
+        return colors[type] || '#95a5a6';
+      }
+
+      function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+      }
+
+      // 初始化方法描述
+      methodSelect.dispatchEvent(new Event('change'));
+    });
+  </script>
+</body>
+
+</html>

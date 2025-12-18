@@ -129,3 +129,87 @@ API路由模块，组织FastAPI的路由端点。
 - 项目使用`uv`而非`pip`进行依赖管理，确保依赖一致性。
 - 配置文件`config.yaml`中的LLM API密钥需要用户自行填写。
 - NER的核心实现（深度学习和LLM方法）目前在`utils/ner_utils.py`中尚未完成，需要后续开发。
+
+## NER Example Texts
+
+```text
+时钟的指针拨回匹诺康尼之旅起点：星穹列车应「钟表匠」邀请，前往银河度假胜地「白日梦」酒店赴宴，却在美梦乐园意外被卷入两起离奇的「杀人案件」。
+声势浩大的遗产争夺战拉开序幕。众多派系先后入场，因势而动，家族东道主也意图借机将「钟表匠」捉拿归案，令谐乐大典如期召开。
+「虚无」令使黄泉与公司使节砂金的对决成为整起事件的转折点：后者借一场「盛大的死亡」粉碎了家族的谎言，也揭示了原初梦境「流梦礁」的存在。
+列车组由此深入事件核心。在这里，加拉赫向众人讲述了梦境、星核以及米哈伊尔等无名客的真相。众人终于寻得「开拓」的遗产，更因此蒙受「同谐」瞥视。
+为实现前人的遗愿，众人向匹诺康尼大剧院进发，意图封印星核，却不得不与心向「秩序」的橡木家主星期日决一死战，而这场大战以「秩序」的再度陨落作结。
+匹诺康尼的未来依旧悬而未决。可喜的是，经列车组斡旋，家族与公司同意让渡部分权益，达成一致。匹诺康尼重新获得了决定自己命运的权利。
+最后的最后，花火隆重返场，上演了一出触目惊心的炸弹秀。这场「危机」最终在盛大的烟火中落幕，每个人都收获了各自最好的结局，美梦的悲喜剧落下帷幕。
+```
+
+```text
+上海 —— 2025年12月15日 —— 科技巨头云流科技（CloudStream）今日在上海国际会议中心举办了年度“未来视界”峰会。会上，云流科技创始人兼首席执行官****张伟与上海市发展和改革委员会正式签署了关于推进“智慧城市”建设的《战略合作协议》。
+据蓝鲸资本亚太区总裁李娜透露，该项目由亚洲基础设施投资银行提供部分信贷支持，将重点引入5G-A技术与物联网（IoT）传感器，旨在解决长三角生态绿色一体化发展示范区内的交通拥堵与能源分配问题。
+张伟在接受采访时表示：“我们计划在明年第一季度向浦东新区投入专项资金，用于建立首个城市级‘碳中和’数据监测中心，这将为落实国家的双碳目标提供重要的数据支撑。”
+```
+
+```text
+SAN FRANCISCO – October 14, 2025 – Helios Dynamics, a frontrunner in decentralized finance infrastructure, today announced a strategic merger with the Zurich-based firm Quantum Ledger Solutions.
+According to Dr. Elena Vance, the newly appointed Chief Technology Officer at Helios, the partnership will focus on integrating zero-knowledge rollups to solve scalability issues currently plaguing the Ethereum mainnet.
+"By reducing algorithmic latency and optimizing gas fees, we are creating a seamless ecosystem for institutional investors," Vance stated during a press conference at the Moscone Center.
+Marcus Thorne, the Director of European Operations for Quantum Ledger, confirmed that the joint venture has already passed preliminary review by the Securities and Exchange Commission (SEC). The merger follows a successful Series B funding round that raised $120 million, aimed specifically at developing proprietary smart contract architecture.
+```
+
+```text
+BOSTON – November 12, 2025 – The Apex Heart Institute, in collaboration with BioVantis Therapeutics, today released groundbreaking data from their Phase III clinical trial regarding the treatment of acute myocardial infarction.
+Dr. Aris Thorne, the Chief of Interventional Cardiology at Apex, presented the findings at the annual summit held at Massachusetts General Hospital. The study focused on a novel monoclonal antibody designed to mitigate ischemia-reperfusion injury following emergency surgery.
+"Our data indicates a significant preservation of the Left Ventricular Ejection Fraction (LVEF) in patients who received the therapy within an hour of symptom onset," Dr. Thorne explained. "Crucially, the treatment appears to suppress the cytokine storm often responsible for long-term tissue damage."
+The double-blind randomized control trial, overseen by the Food and Drug Administration (FDA), involved 2,500 participants. Based on these results, Sarah Jenkins, the VP of Clinical Operations at BioVantis, confirmed the company will file for an expedited New Drug Application (NDA) early next month.
+```
+
+### Text 1: Financial Technology (FinTech)
+
+- **Organization Names:**
+  - Helios Dynamics
+  - Quantum Ledger Solutions
+  - Securities and Exchange Commission (SEC)
+- **Person Names:**
+  - Dr. Elena Vance
+  - Marcus Thorne
+- **Position / Location:**
+  - San Francisco
+  - Zurich (implied location of firm)
+  - Chief Technology Officer
+  - Moscone Center
+  - Director of European Operations
+- **Date:**
+  - October 14, 2025
+- **Special Terms:**
+  - Decentralized finance
+  - Zero-knowledge rollups
+  - Ethereum mainnet
+  - Algorithmic latency
+  - Gas fees
+  - Series B funding
+  - Smart contract
+
+### Text 2: Medical Field
+
+- **Organization Names:**
+  - Apex Heart Institute
+  - BioVantis Therapeutics
+  - Food and Drug Administration (FDA)
+- **Person Names:**
+  - Dr. Aris Thorne
+  - Sarah Jenkins
+- **Position / Location:**
+  - Boston
+  - Chief of Interventional Cardiology
+  - Massachusetts General Hospital
+  - VP of Clinical Operations
+- **Date:**
+  - November 12, 2025
+- **Special Terms:**
+  - Phase III clinical trial
+  - Myocardial infarction
+  - Monoclonal antibody
+  - Ischemia-reperfusion injury
+  - Left Ventricular Ejection Fraction (LVEF)
+  - Cytokine storm
+  - Double-blind randomized control trial
+  - New Drug Application (NDA)
