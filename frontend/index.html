@@ -294,12 +294,12 @@
           <label for="method">选择识别方法</label>
           <div class="method-group">
             <select id="method">
-              <option value="dl">深度学习 (RoBERTa) - 速度快，准确率高</option>
-              <option value="llm">大语言模型 (Deepseek) - 支持更复杂的实体类型</option>
-              <option value="gliner">GLiNER - 零样本识别，支持自定义实体类型</option>
+              <option value="dl">深度学习 (RoBERTa)</option>
+              <option value="llm">大语言模型 (Deepseek)</option>
+              <option value="gliner">GLiNER</option>
             </select>
             <div class="method-info" id="methodDescription">
-              基于深度学习的命名实体识别，速度快，准确率高
+              基于深度学习的命名实体识别，速度快
             </div>
           </div>
         </div>
@@ -351,10 +351,10 @@
 
       // 方法描述映射
       const methodDescriptions = {
-        'dl': '基于深度学习的命名实体识别，速度快，准确率高',
+        'dl': '基于深度学习的命名实体识别，速度快',
         'llm': '基于大语言模型的命名实体识别，支持更复杂的实体类型',
         'diffusion': '基于扩散模型的命名实体识别，具有更强的泛化能力',
-        'gliner': '基于GLiNER的零样本命名实体识别，支持自定义实体类型'
+        'gliner': '基于GLiNER的零样本命名实体识别'
       };
 
       // 监听方法选择变化
