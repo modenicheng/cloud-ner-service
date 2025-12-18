@@ -5,7 +5,8 @@ GLiNER: Generalist and Lightweight Named Entity Recognition
 
 import time
 import logging
-from typing import Dict, Any, List, Optional
+import re
+from typing import Dict, Any, List, Optional, cast
 from fastapi import HTTPException
 from fast_langdetect import LangDetectConfig, LangDetector
 
@@ -21,6 +22,8 @@ except ImportError:
     GLiNER = None
     logger.warning("GLiNER库未安装，gliner_ner将无法使用")
 
+from gliner.model import BiEncoderSpanGLiNER, BiEncoderTokenGLiNER, UniEncoderSpanDecoderGLiNER, UniEncoderSpanGLiNER, UniEncoderSpanRelexGLiNER, UniEncoderTokenGLiNER
+
 
 def load_lang_detector() -> LangDetector:
     """
@@ -31,7 +34,47 @@ def load_lang_detector() -> LangDetector:
     return detector
 
 
-def load_gliner_model() -> Optional[Any]:
+def split_sentences(text: str, language: Optional[str]) -> List[str]:
+    """
+    根据语言将文本分割成句子
+
+    Args:
+        text: 输入文本
+        language: 语言代码 ('zh' 中文, 'en' 英文, 其他)
+
+    Returns:
+        句子列表
+    """
+    if not text.strip():
+        return []
+
+    # 处理language为None的情况
+    if language is None:
+        language = "en"
+
+    # 中文句子分割：按句号、感叹号、问号、换行符分割
+    if language == 'zh':
+        # 分割符号：。！？\n\r
+        pattern = r'[。！？\n\r]+'
+        sentences = re.split(pattern, text)
+        # 去掉空字符串
+        sentences = [s.strip() for s in sentences if s.strip()]
+        return sentences
+    else:
+        # 英文句子分割：只按换行符分割，不按句号分割（避免缩写问题）
+        sentences = text.splitlines()
+        # 去掉空字符串
+        sentences = [s.strip() for s in sentences if s.strip()]
+        # 如果分割后为空，则返回原文本作为单个句子
+        if not sentences:
+            return [text.strip()]
+        return sentences
+
+
+def load_gliner_model(
+) -> Optional[BiEncoderSpanGLiNER | BiEncoderTokenGLiNER
+              | UniEncoderSpanDecoderGLiNER | UniEncoderSpanGLiNER
+              | UniEncoderSpanRelexGLiNER | UniEncoderTokenGLiNER]:
     """
     加载预训练的GLiNER模型
     """
@@ -59,7 +102,10 @@ def load_gliner_model() -> Optional[Any]:
 _model = None
 
 
-def _get_gliner_model() -> Optional[Any]:
+def _get_gliner_model(
+) -> Optional[BiEncoderSpanGLiNER | BiEncoderTokenGLiNER
+              | UniEncoderSpanDecoderGLiNER | UniEncoderSpanGLiNER
+              | UniEncoderSpanRelexGLiNER | UniEncoderTokenGLiNER]:
     """
     获取或初始化GLiNER模型（延迟加载）
     """
@@ -113,7 +159,7 @@ def gliner_ner(text: str,
     logger.info(f"检测到文本语言: {lang}")
 
     origin_text = text
-    if (lang[0].get("lang") == "zh"):
+    if (lang[0].get("lang", "") == "zh"):
         text = " ".join(text)
 
     # 3. 检查GLiNER模型是否可用
@@ -153,14 +199,16 @@ def gliner_ner(text: str,
         logger.info(
             f"GLiNER NER处理完成，耗时: {result['processing_time']:.3f}s, 识别到 {sum(len(v) for v in result.values() if isinstance(v, list))} 个实体"
         )
-        for entity in entities:
-            entity["text"] = remove_spaces(entity["text"])
+        if lang[0].get("lang", "") == "zh":
+            for entity in entities:
+                entity["text"] = remove_spaces(entity["text"])
         result["original_result"] = entities
         return result
 
     except Exception as e:
         logger.error(f"GLiNER NER处理失败: {e}")
         raise HTTPException(status_code=500, detail="GLiNER NER处理失败")
+
 
 def remove_spaces(text: str) -> str:
     """
@@ -173,6 +221,52 @@ def remove_spaces(text: str) -> str:
         移除空格后的文本
     """
     return text.replace(" ", "")
+
+
+def add_spaces_for_chinese(text: str) -> str:
+    """
+    为中文文本添加空格（每个字符间加空格），用于GLiNER输入
+    """
+    return " ".join(text)
+
+
+def adjust_entities_for_sentence(entities: List[Dict[str, Any]],
+                                 sentence_start: int,
+                                 language: str) -> List[Dict[str, Any]]:
+    """
+    将句子级别的实体位置调整到原始文本级别
+
+    Args:
+        entities: 实体列表，每个实体包含start、end字段
+        sentence_start: 句子在原始文本中的起始位置（字符数）
+        language: 语言 ('zh' 或其它)
+
+    Returns:
+        调整位置后的实体列表
+    """
+    adjusted = []
+    for entity in entities:
+        # 创建副本避免修改原实体
+        entity_copy = entity.copy()
+        start = entity.get("start", 0)
+        end = entity.get("end", 0)
+
+        if language == "zh":
+            # 中文：实体位置基于空格分隔的文本，需要除以2得到原始句子中的位置
+            # 然后加上句子起始位置得到在原始文本中的位置
+            orig_start = sentence_start + start // 2
+            orig_end = sentence_start + end // 2
+            # 注意：GLiNER返回的end可能是最后一个字符的下一个位置？
+            # 保持原样，后续_format_entities会处理
+            entity_copy["start"] = orig_start * 2  # 转换为假设整个文本添加空格后的位置
+            entity_copy["end"] = orig_end * 2
+        else:
+            # 英文：实体位置直接基于原始句子，只需加上句子起始位置
+            entity_copy["start"] = sentence_start + start
+            entity_copy["end"] = sentence_start + end
+        adjusted.append(entity_copy)
+    return adjusted
+
 
 def _format_entities(entities: List[Dict],
                      lang: Optional[str] = None,
